@@ -4,6 +4,20 @@ require "test_helper"
 # in California, already tomorrow); keep it in the zone the tests' own dates (Date.current) are in.
 ENV["TZ"] = "America/Los_Angeles"
 
+# Capybara 3.40 resets the browser between tests by clearing storage for origin "*", which Chrome 158 rejects ("* is not
+# a valid URL"), failing every browser test. Clear the cookies and the test server's own storage instead.
+# Remove once a Capybara release stops sending "*".
+module ChromeStorageResetForAnyOrigin
+  def execute_cdp(cmd, params = {})
+    return super unless cmd == "Storage.clearDataForOrigin" && params[:origin] == "*"
+
+    super("Network.clearBrowserCookies")
+    server = Capybara.current_session.server
+    super(cmd, params.merge(origin: server.base_url)) if server
+  end
+end
+Capybara::Selenium::Driver::ChromeDriver.prepend(ChromeStorageResetForAnyOrigin)
+
 # Browser tests run in headless Chromium at phone size, since that is how the app is used.
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   driven_by :selenium, using: :headless_chrome, screen_size: [ 390, 844 ] do |options|
