@@ -12,7 +12,8 @@ class Views::PlannedMeals::Index < Views::Base
       Link(href: planned_meals_path(date: Date.current), variant: :outline) { "Today" } unless current_week?
     end
     Row(justify: :between) do
-      PlannerViews(date: @week_start + 3, active: :week)
+      # This week opens today's month; any other week opens the month holding most of its days (its Thursday).
+      PlannerViews(date: current_week? ? Date.current : @week_start + 3, active: :week)
       SheetLink(href: new_grocery_list_meal_plan_path(date: @week_start), variant: :primary) { "Add to grocery list" } if recipes_planned?
     end
     Text(class: "text-muted-foreground") { summary }

@@ -181,6 +181,13 @@ class MealPlanSystemTest < ApplicationSystemTestCase
     assert_equal @salad, @cook.planned_meals.last.recipe
   end
 
+  test "Month opens the month holding most of a week, unless it is this week" do
+    week = Date.new(2027, 3, 29) # Monday; its Thursday is April 1
+    visit planned_meals_path(date: week)
+    click_link "Month"
+    assert_selector "h1", text: "April 2027"
+  end
+
   test "the month view fits a phone, and tapping a day opens that week" do
     @cook.planned_meals.create!(recipe: @salad, date: Date.current)
     visit planned_meals_path
