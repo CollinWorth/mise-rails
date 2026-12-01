@@ -10,9 +10,9 @@ class PwaController < ApplicationController
       name: "Mise", short_name: "Mise", start_url: "/", scope: "/", display: "standalone",
       description: "Recipes, meal planning and groceries.",
       icons: [
-        { src: "/icon-192.png?v=2", type: "image/png", sizes: "192x192", purpose: "any" },
-        { src: "/icon.png?v=2", type: "image/png", sizes: "512x512", purpose: "any" },
-        { src: "/icon-maskable-512.png?v=2", type: "image/png", sizes: "512x512", purpose: "maskable" }
+        { src: "/icon-192.png?v=3", type: "image/png", sizes: "192x192", purpose: "any" },
+        { src: "/icon.png?v=3", type: "image/png", sizes: "512x512", purpose: "any" },
+        { src: "/icon-maskable-512.png?v=3", type: "image/png", sizes: "512x512", purpose: "maskable" }
       ],
       theme_color: color, background_color: color
     }, content_type: "application/manifest+json"

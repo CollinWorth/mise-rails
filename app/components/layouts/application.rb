@@ -6,7 +6,7 @@ class Components::Layouts::Application < Components::Base
   include Phlex::Rails::Helpers::JavascriptImportmapTags
 
   # Browsers hold on to icons for a long time; bump this when the logo changes (bin/rails icons:generate) so they fetch the new one.
-  ICON_VERSION = 2
+  ICON_VERSION = 3
 
   # With "match my device" the browser picks the light or dark theme as the phone does, and follows it when it changes
   # (a pinned light or dark appearance is already settled when the page is rendered).

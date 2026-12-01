@@ -1,32 +1,27 @@
 require "vips"
 
-# The Mise logo (a chef's toque on the brand-orange gradient) lives here, and every icon is drawn from it:
+# The Mise logo (four letter tiles, "m i / s e", in the brand's sunset colors) lives here, and every icon is drawn from it:
 #   bin/rails icons:generate
-# Change the colors or the shape below, run the task, and commit what it writes to public/ (OUTPUT=dir writes elsewhere).
+# Change the colors or the letters below, run the task, and commit what it writes to public/ (OUTPUT=dir writes elsewhere).
+# The letters use URW Gothic (in the dev image); icon.svg falls back to similar fonts on the visitor's device.
 namespace :icons do
-  HAT = <<~SVG.squish.freeze
-    <g fill="#000" opacity=".16" transform="translate(0 10)">
-      <circle cx="186" cy="214" r="66"/><circle cx="256" cy="184" r="82"/><circle cx="326" cy="214" r="66"/>
-      <rect x="176" y="214" width="160" height="120"/><rect x="164" y="322" width="184" height="60" rx="18"/>
-    </g>
-    <g fill="#fffaf5">
-      <circle cx="186" cy="214" r="66"/><circle cx="256" cy="184" r="82"/><circle cx="326" cy="214" r="66"/>
-      <rect x="176" y="214" width="160" height="120"/><rect x="164" y="322" width="184" height="60" rx="18"/>
-    </g>
-    <path d="M226 262v52M286 262v52" stroke="#f1d3bf" stroke-width="9" stroke-linecap="round"/>
-  SVG
+  FONT = "'URW Gothic', 'Avenir Next', Futura, 'Century Gothic', Helvetica, Arial, sans-serif"
+  CREAM = "#f7efe2"
+  TILES = [ [ "m", "#e2583a" ], [ "i", "#3e2117" ], [ "s", "#f8c540" ], [ "e", "#f08a3c" ] ].freeze
 
-  # corner: roundness of the tile (0 for iOS, which rounds icons itself); mark: how big the hat is drawn.
-  def logo(corner:, mark:)
+  # backdrop: nil keeps it transparent (browsers, Android); iOS needs a solid one or it fills the gaps with black.
+  # inset: space around the tiles (phones crop maskable icons to a circle, so those need more).
+  def logo(backdrop: nil, inset: 8)
+    tile = (512 - 2 * inset - 14) / 2
+    tiles = TILES.each_with_index.map do |(letter, color), i|
+      x = inset + (i % 2) * (tile + 14)
+      y = inset + (i / 2) * (tile + 14)
+      %(<rect x="#{x}" y="#{y}" width="#{tile}" height="#{tile}" rx="#{(tile * 0.11).round}" fill="#{color}"/>) +
+        %(<text x="#{x + tile / 2}" y="#{(y + tile * 0.76).round}" text-anchor="middle" font-family="#{FONT}" font-weight="700" font-size="#{(tile * 0.84).round}" fill="#{CREAM}">#{letter}</text>)
+    end
     <<~SVG.squish
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-        <defs>
-          <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fb923c"/><stop offset="1" stop-color="#b93a0a"/></linearGradient>
-          <radialGradient id="glow" cx=".28" cy=".18" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-        </defs>
-        <rect width="512" height="512" rx="#{corner}" fill="url(#tile)"/>
-        <rect width="512" height="512" rx="#{corner}" fill="url(#glow)"/>
-        <g transform="translate(256 256) scale(#{mark}) translate(-256 -242)">#{HAT}</g>
+        #{%(<rect width="512" height="512" fill="#{backdrop}"/>) if backdrop}#{tiles.join}
       </svg>
     SVG
   end
@@ -39,9 +34,9 @@ namespace :icons do
     Vips.block_untrusted(false)
     public = Pathname(ENV.fetch("OUTPUT", Rails.root.join("public").to_s))
     public.mkpath
-    rounded = logo(corner: 112, mark: 1.22)
-    square = logo(corner: 0, mark: 1.22)
-    maskable = logo(corner: 0, mark: 1.0) # keeps the hat inside the circle phones crop app icons to
+    rounded = logo
+    square = logo(backdrop: CREAM, inset: 40)
+    maskable = logo(backdrop: CREAM, inset: 92) # keeps the tiles inside the circle phones crop app icons to
 
     files = {
       "icon.svg" => rounded,

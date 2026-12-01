@@ -49,10 +49,16 @@ class IconsTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the logo is a vector file that still draws the hat" do
+  test "the logo is a vector file of the four letter tiles, see-through around them" do
     svg = Rails.root.join("public/icon.svg").read
     assert_includes svg, "<svg"
-    assert_includes svg, "linearGradient"
+    assert_equal %w[m i s e], svg.scan(%r{>(\w)</text>}).flatten
+    assert_no_match(/<rect width="512"/, svg, "no backdrop: the tab icon is transparent")
+  end
+
+  test "the iPhone icon has a solid backdrop, since iOS fills see-through parts with black" do
+    png = Vips::Image.new_from_file(Rails.root.join("public/apple-touch-icon.png").to_s)
+    assert png.bands < 4 || png.extract_band(3).min == 255, "fully opaque"
   end
 
 
@@ -67,7 +73,7 @@ class IconsTest < ActionDispatch::IntegrationTest
       { "apple-touch-icon.png" => 180, "favicon-32.png" => 32, "icon-192.png" => 192, "icon.png" => 512, "icon-maskable-512.png" => 512 }.each do |name, size|
         assert_equal [ size, size ], Pathname(dir).join(name).binread(24)[16, 8].unpack("NN"), name
       end
-      assert_includes Pathname(dir).join("icon.svg").read, "linearGradient"
+      assert_includes Pathname(dir).join("icon.svg").read, ">m</text>"
       assert_equal [ 0, 1, 1 ], Pathname(dir).join("favicon.ico").binread(6).unpack("vvv")
     end
   ensure
