@@ -24,7 +24,7 @@ class LandingTest < ActionDispatch::IntegrationTest
     assert_select "a[href='#{new_session_path}']", count: 1
     assert_select "header a", text: "Sign up", count: 0
     assert_select "header a", text: "Sign in", count: 0
-    assert_select "header a", text: "Mise", count: 1, message: "the top bar is just the brand"
+    assert_select "header a", text: "mise", count: 1, message: "the top bar is just the brand"
     assert_select "footer", count: 0
 
     get new_session_path

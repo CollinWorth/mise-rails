@@ -22,8 +22,7 @@ class Components::Landing::Hero < Components::Base
   private
     def copy
       Stack(gap: :lg, class: "items-start") do
-        Badge(variant: :outline, class: "rise gap-2 bg-card/70 px-3 py-1 font-medium text-muted-foreground backdrop-blur") do
-          Icon(:chef_hat, class: "size-4 text-primary")
+        Badge(variant: :outline, class: "rise bg-card/70 px-3 py-1 font-medium text-muted-foreground backdrop-blur") do
           plain "Recipes · Meal plans · Groceries"
         end
         Heading(level: 1, size: "9", class: "rise text-5xl font-extrabold leading-[1.02] sm:text-6xl lg:text-7xl", style: "--delay: .08s") do

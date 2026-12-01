@@ -13,7 +13,10 @@ class ThemeAndToastSystemTest < ApplicationSystemTestCase
     page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [ { name: "prefers-color-scheme", value: scheme } ])
   end
 
-  test "the page follows the device's light and dark setting, and changes with it" do
+  test "Match my device follows the device's light and dark setting, and changes with it" do
+    cook = create_user(name: "Maria")
+    cook.update!(appearance: "auto")
+    sign_in_through_form(cook)
     device_prefers("light")
     visit discover_path
     assert_selector "html:not(.dark)"
@@ -45,6 +48,7 @@ class ThemeAndToastSystemTest < ApplicationSystemTestCase
 
   test "choosing a light and a dark theme changes the colors at once and is remembered" do
     cook = create_user(name: "Maria")
+    cook.update!(appearance: "auto") # follows the device, so both themes come into play
     sign_in_through_form(cook)
     device_prefers("light")
     visit profile_path

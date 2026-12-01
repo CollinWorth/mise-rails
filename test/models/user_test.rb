@@ -1,9 +1,9 @@
 require "test_helper"
 
 class UserTest < ActiveSupport::TestCase
-  test "a new user follows the device with the default light and dark themes" do
+  test "a new user starts in light mode, with the default light and dark themes" do
     user = create_user
-    assert_equal [ "auto", Palette::DEFAULT_LIGHT, Palette::DEFAULT_DARK ], [ user.appearance, user.light_theme, user.dark_theme ]
+    assert_equal [ "light", Palette::DEFAULT_LIGHT, Palette::DEFAULT_DARK ], [ user.appearance, user.light_theme, user.dark_theme ]
   end
 
   test "only known appearances and themes are accepted, and each in its own mode" do
@@ -19,11 +19,12 @@ class UserTest < ActiveSupport::TestCase
     end
   end
 
-  test "a new account starts on the default themes: Lagoon for light, and the device decides which" do
+  test "a new account starts in light mode on Sunrise" do
     user = User.create!(name: "New", email_address: "new@example.com", password: "secret123")
 
-    assert_equal [ "lagoon", "ember", "auto" ], [ user.light_theme, user.dark_theme, user.appearance ]
-    assert_equal "lagoon", Palette::DEFAULT_LIGHT
+    assert_equal [ "sunrise", "ember", "light" ], [ user.light_theme, user.dark_theme, user.appearance ]
+    assert_equal "sunrise", Palette::DEFAULT_LIGHT
     assert_equal Palette::DEFAULT_LIGHT, User.column_defaults["light_theme"], "the database default and the constant agree"
+    assert_equal Palette::DEFAULT_APPEARANCE, User.column_defaults["appearance"]
   end
 end

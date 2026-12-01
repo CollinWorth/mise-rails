@@ -9,9 +9,9 @@ class Palette
            "mocha" => "Catppuccin Mocha", "rosepine" => "Rosé Pine", "nord" => "Nord", "tokyonight" => "Tokyo Night", "everforest" => "Everforest" }.freeze
   APPEARANCES = { "auto" => "Match my device", "light" => "Light", "dark" => "Dark" }.freeze
 
-  DEFAULT_LIGHT = "lagoon"
+  DEFAULT_LIGHT = "sunrise"
   DEFAULT_DARK = "ember"
-  DEFAULT_APPEARANCE = "auto"
+  DEFAULT_APPEARANCE = "light"
 
   STYLESHEET = Rails.root.join("app/assets/tailwind/application.css")
 

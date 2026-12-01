@@ -6,7 +6,13 @@ class PaletteIntegrationTest < ActionDispatch::IntegrationTest
     sign_in @cook
   end
 
-  test "by default the page follows the device: both themes are on the page for the early script to choose from" do
+  test "by default the page is light, on the default light theme" do
+    get recipes_path
+    assert_select "html[data-appearance=light][data-palette=#{Palette::DEFAULT_LIGHT}]:not(.dark)"
+  end
+
+  test "following the device puts both themes on the page for the early script to choose from" do
+    @cook.update!(appearance: "auto")
     get recipes_path
     assert_select "html[data-appearance=auto][data-light-theme=#{Palette::DEFAULT_LIGHT}][data-dark-theme=#{Palette::DEFAULT_DARK}]"
     assert_select "html:not(.dark)"
@@ -25,10 +31,10 @@ class PaletteIntegrationTest < ActionDispatch::IntegrationTest
     assert_select "html[data-palette=meadow]:not(.dark)"
   end
 
-  test "signed-out visitors follow their device with the default themes" do
+  test "signed-out visitors get light mode on the default light theme" do
     delete session_path
     get new_session_path
-    assert_select "html[data-appearance=auto][data-palette=#{Palette::DEFAULT_LIGHT}]"
+    assert_select "html[data-appearance=light][data-palette=#{Palette::DEFAULT_LIGHT}]:not(.dark)"
   end
 
   test "the phone's top bar takes the theme's page color, and both themes' colors are there for the early script" do

@@ -56,8 +56,8 @@ class ClassicLandingTest < ActionDispatch::IntegrationTest
     Palette::DARK.each_key { |key| assert_select "button[data-palette=#{key}][data-mode=dark]" }
   end
 
-  test "the page follows the visitor's device by default" do
+  test "the page starts in light mode by default" do
     get classic_path
-    assert_select "html[data-appearance=auto]"
+    assert_select "html[data-appearance=light]:not(.dark)"
   end
 end

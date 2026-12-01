@@ -55,7 +55,6 @@ class Components::Fridge::Door < Components::Base
 
     def nameplate
       span(class: "inline-flex items-center gap-[1cqw] rounded-full px-[3cqw] py-[0.8cqw] text-[3cqw] font-bold uppercase tracking-[0.3em] text-foreground/70 #{CHROME}") do
-        Icon(:chef_hat, class: "size-[3.6cqw]")
         plain "mise"
       end
     end

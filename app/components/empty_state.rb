@@ -1,6 +1,6 @@
 # What a list shows when it has nothing in it yet; the block can hold the next step (a button).
 class Components::EmptyState < Components::Base
-  def initialize(title:, text: nil, icon: :chef_hat)
+  def initialize(title:, text: nil, icon: :book_open)
     @title = title
     @text = text
     @icon = icon

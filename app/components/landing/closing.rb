@@ -6,7 +6,6 @@ class Components::Landing::Closing < Components::Base
         Glow(position: "-right-16 -top-16 size-64 bg-primary-foreground/15", blur: "blur-2xl")
         Glow(position: "-bottom-20 -left-10 size-72 bg-foreground/10", delay: "-6s", blur: "blur-2xl")
         Stack(class: "relative mx-auto max-w-xl items-center") do
-          Icon(:chef_hat, class: "size-10")
           Heading(level: 2, size: "9", class: "text-3xl font-extrabold sm:text-5xl") { "Ready when you are." }
           Text(size: "4", class: "opacity-90") { "Your recipes, your week, your grocery list. All in one place, ready on your phone." }
           Link(href: new_registration_path, variant: :secondary, size: :xl, class: "rounded-full bg-background text-foreground shadow-lg hover:bg-background/90") { "Create your account" }
