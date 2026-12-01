@@ -11,8 +11,14 @@ class MongoImport
     end
   end
 
-  def initialize(dir, uploads: nil, images: true)
+  attr_reader :users, :recipes
+
+  # images: true, false, or a proc that says per old Mise recipe document whether to download its photo.
+  # keep_images: recipe photos (blob ids) that must survive the wipe, because the cutover puts them back.
+  def initialize(dir, uploads: nil, images: true, keep_images: [])
     @dir = Pathname(dir)
+    @keep_images = keep_images
+    @dropped_images = []
     @uploads = uploads && Pathname(uploads)
     @images = images
     @users = {}
@@ -20,9 +26,11 @@ class MongoImport
     @skipped = []
   end
 
-  def run
-    wipe
+  # Everything happens in one transaction, so a failure leaves the database as it was.
+  # Old photo files are deleted only after it commits (purge: false leaves that to the caller, via dropped_images).
+  def run(purge: true)
     ActiveRecord::Base.transaction do
+      wipe
       import_users
       import_recipes
       link_copies
@@ -32,13 +40,34 @@ class MongoImport
       import_planned_meals
       import_grocery_lists
     end
+    ActiveStorage::Blob.where(id: dropped_images).find_each(&:purge) if purge
     Report.new(counts:, skipped: @skipped)
+  end
+
+  def dropped_images = @dropped_images.to_a
+
+  def self.created_at(doc) = doc["created_at"] || doc["_id"].generation_time
+
+  # Each .bson file is a run of documents, each starting with its own byte length.
+  def self.read(path)
+    return [] unless path.file?
+
+    File.open(path, "rb") do |io|
+      documents = []
+      while (header = io.read(4))
+        documents << BSON::Document.from_bson(BSON::ByteBuffer.new(header + io.read(header.unpack1("V") - 4)))
+      end
+      documents
+    end
   end
 
   private
     def wipe
-      Recipe.find_each { |recipe| recipe.image.purge }
-      [ GroceryItemSource, GroceryItem, GroceryList, PantryItem, PlannedMeal, Comment, Like, Rating, Follow, Ingredient, Recipe, Session, User ].each(&:delete_all)
+      blob_ids = ActiveStorage::Attachment.where(record_type: "Recipe", name: "image").pluck(:blob_id)
+      @dropped_images = blob_ids - @keep_images
+      ActiveStorage::Attachment.where(record_type: "Recipe", name: "image").delete_all
+      [ GroceryItemSource, GroceryItem, GroceryList, PantryItem, PlannedMeal, Cooking, CollectionRecipe, Collection,
+        Comment, Like, Rating, Follow, Ingredient, Recipe, Session, User ].each(&:delete_all)
     end
 
     def counts
@@ -65,7 +94,7 @@ class MongoImport
           row = { "name" => row } unless row.respond_to?(:keys) # very old recipes list plain names
           recipe.ingredients.build(name: row["name"].to_s.strip, quantity: row["quantity"].presence, unit: row["unit"].presence, section: row["is_section"] == true, position:) if row["name"].present?
         end
-        attach_image(recipe, doc["image_url"])
+        attach_image(recipe, doc["image_url"]) if @images == true || (@images.respond_to?(:call) && @images.call(doc))
         save(recipe, "recipe #{doc["recipe_name"].inspect}") { @recipes[doc["_id"].to_s] = recipe }
       end
     end
@@ -127,7 +156,7 @@ class MongoImport
     end
 
     def attach_image(recipe, url)
-      return if url.blank? || !@images
+      return if url.blank?
 
       body, type, filename = local_upload(url) || remote_image(url)
       recipe.image.attach(io: StringIO.new(body), filename:, content_type: type) if body && Recipe::ACCEPTED_IMAGE_TYPES.include?(type) && body.bytesize <= Recipe::MAX_IMAGE_SIZE
@@ -165,19 +194,6 @@ class MongoImport
       nil
     end
 
-    def created_at(doc) = doc["created_at"] || doc["_id"].generation_time
-
-    # Each .bson file is a run of documents, each starting with its own byte length.
-    def read(collection)
-      path = @dir.join("#{collection}.bson")
-      return [] unless path.file?
-
-      File.open(path, "rb") do |io|
-        documents = []
-        while (header = io.read(4))
-          documents << BSON::Document.from_bson(BSON::ByteBuffer.new(header + io.read(header.unpack1("V") - 4)))
-        end
-        documents
-      end
-    end
+    def created_at(doc) = self.class.created_at(doc)
+    def read(collection) = self.class.read(@dir.join("#{collection}.bson"))
 end
