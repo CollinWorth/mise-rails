@@ -18,6 +18,25 @@ class ImagesTest < ActionDispatch::IntegrationTest
     assert_includes response.headers["Cache-Control"], "public"
   end
 
+  test "a photo viewed again comes from the app's memory, not the storage bucket" do
+    recipe = attach_image create_recipe(create_user(name: "Maria"), name: "Toast")
+    get recipe_path(recipe)
+    src = css_select("img").first["src"]
+    get src # the first view makes the variant
+
+    Rails.stub(:cache, ActiveSupport::Cache::MemoryStore.new) do
+      get src
+      first = response.body
+      ActiveStorage::VariantRecord.last.image.blob.service.stub(:download, ->(*) { raise "went to storage" }) do
+        get src
+      end
+      assert_response :success
+      assert_equal first, response.body
+      assert_equal "image/webp", response.media_type
+      assert_includes response.headers["Cache-Control"], "immutable"
+    end
+  end
+
   test "the first photos on a page load eagerly and the rest wait until they scroll into view" do
     cook = create_user(name: "Maria")
     8.times { |n| attach_image create_recipe(cook, name: "Dish #{n}") }

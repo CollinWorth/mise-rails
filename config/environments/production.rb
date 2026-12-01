@@ -47,7 +47,7 @@ Rails.application.configure do
   config.active_support.report_deprecations = false
 
   # Nothing here needs a durable cache or job queue, so keep both in-process.
-  config.cache_store = :memory_store
+  config.cache_store = :memory_store, { size: 128.megabytes } # photos (PhotoMemoryCache) are most of it
   config.active_job.queue_adapter = :async
 
   # Ignore bad email addresses and do not raise email delivery errors.

@@ -28,7 +28,7 @@ class Components::RecipeImage < Components::Base
     if photo?
       width, height = PIXELS.fetch(@size)
       img(src: url_for(@recipe.image.variant(@size)), alt: @recipe.name, width:, height:, decoding: "async", loading: (@eager ? "eager" : "lazy"), fetchpriority: (@eager ? "high" : "auto"),
-          class: [ "w-full object-cover", SHAPES.fetch(@size), @attrs[:class] ])
+          class: [ "w-full bg-muted object-cover", SHAPES.fetch(@size), @attrs[:class] ])
     else
       gradient, letter = TILES[@recipe.name.to_s.sum % TILES.size]
       div(class: [ "flex w-full items-center justify-center", SHAPES.fetch(@size), gradient, @attrs[:class] ], aria_hidden: "true") do
