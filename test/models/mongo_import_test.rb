@@ -102,6 +102,16 @@ class MongoImportTest < ActiveSupport::TestCase
     FileUtils.remove_entry(uploads)
   end
 
+  test "photos the old server kept in its database come from the dump's images" do
+    image = BSON::ObjectId.new
+    dump("images", { _id: image, data: BSON::Binary.new(file_fixture("dish.jpg").binread), content_type: "image/jpeg" })
+    dump("recipes", { _id: @recipe, user_id: @collin.to_s, recipe_name: "Ramen", image_url: "/images/#{image}", ingredients: [] })
+
+    MongoImport.new(@dir).run
+
+    assert Recipe.find_by!(name: "Ramen").image.attached?
+  end
+
   test "an uploads folder does not get in the way of photos hosted elsewhere" do
     uploads = Pathname(Dir.mktmpdir)
     photo = Struct.new(:body, :content_type)

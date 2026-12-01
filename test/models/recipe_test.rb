@@ -124,4 +124,13 @@ class RecipeTest < ActiveSupport::TestCase
     @recipe.update!(instructions: "Edited")
     assert_not @recipe.reload.modified?
   end
+
+  test "a cuisine list keeps its first two, and a keyword dump is dropped" do
+    user = create_user
+    assert_equal "American, Greek", create_recipe(user, name: "A").tap { |r| r.update!(cuisine: "American,Greek,Turkish") }.cuisine
+    assert_equal "Mexican", create_recipe(user, name: "B").tap { |r| r.update!(cuisine: " Mexican , Mexican ") }.cuisine
+    keywords = (1..20).map { |n| "Thing#{n} Cuisine" }.join(",")
+    assert_nil create_recipe(user, name: "C").tap { |r| r.update!(cuisine: keywords) }.cuisine
+    assert_equal "Italian", create_recipe(user, name: "D").tap { |r| r.update!(cuisine: "Italian Cuisine") }.cuisine
+  end
 end

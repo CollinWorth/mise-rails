@@ -34,10 +34,13 @@ class Recipe < ApplicationRecord
   # Browsers send line breaks as \r\n; steps are stored one per line with plain \n.
   normalizes :instructions, with: ->(text) { text.gsub(/\r\n?/, "\n").strip }
 
+  MAX_CUISINES_BEFORE_KEYWORDS = 6
+
   validates :name, presence: true
   validate :source_url_is_a_web_address
   validate :image_is_a_photo
 
+  before_validation :tidy_cuisine, if: :cuisine_changed?
   before_validation :attach_remote_image, on: :create, if: -> { image_url.present? && !image.attached? }
 
   before_update :flag_modified, if: -> { original_id? }
@@ -113,5 +116,12 @@ class Recipe < ApplicationRecord
 
     def flag_modified
       self.modified = true if changed? || ingredients.any?(&:changed?)
+    end
+
+    # Sites often send a list of cuisines, and some stuff their search keywords in there ("Cheese Cuisine,Tomato
+    # Cuisine,..."). Keep the first two, and drop a keyword list altogether; a card has room for a word or two.
+    def tidy_cuisine
+      parts = cuisine.to_s.split(",").map { |part| part.strip.delete_suffix(" Cuisine") }.compact_blank.uniq
+      self.cuisine = parts.size > MAX_CUISINES_BEFORE_KEYWORDS ? nil : parts.first(2).join(", ").truncate(40, omission: "").strip.presence
     end
 end

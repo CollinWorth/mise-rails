@@ -19,7 +19,7 @@ class Components::RecipeCard < Components::Base
       CardContent(class: "p-4 pt-0") do
         Row(gap: :sm, class: "text-xs text-muted-foreground") do
           span(class: "inline-flex items-center gap-1 text-brand-2") { Icon(:clock, class: "size-3.5"); plain "#{@recipe.total_time} min" } if @recipe.total_time.positive?
-          span { @recipe.cuisine } if @recipe.cuisine.present?
+          span(class: "line-clamp-1 min-w-0") { @recipe.cuisine } if @recipe.cuisine.present?
           span(class: "font-medium text-brand-3") { "★ #{@recipe.average_rating}" } if @recipe.average_rating
           Badge(variant: :outline) { "Private" } unless @recipe.public?
         end

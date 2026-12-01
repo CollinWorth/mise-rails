@@ -158,7 +158,7 @@ class MongoImport
     def attach_image(recipe, url)
       return if url.blank?
 
-      body, type, filename = local_upload(url) || remote_image(url)
+      body, type, filename = local_upload(url) || stored_image(url) || remote_image(url)
       recipe.image.attach(io: StringIO.new(body), filename:, content_type: type) if body && Recipe::ACCEPTED_IMAGE_TYPES.include?(type) && body.bytesize <= Recipe::MAX_IMAGE_SIZE
     end
 
@@ -171,6 +171,13 @@ class MongoImport
       [ file.binread, Marcel::MimeType.for(file), file.basename.to_s ] if file.file?
     rescue URI::InvalidURIError
       nil
+    end
+
+    # Photos uploaded to the newer old server were kept in its database (the images collection), at /images/<id>.
+    def stored_image(url)
+      id = url.to_s[%r{\A/images/(\h{24})\z}, 1] or return
+      doc = (@stored_images ||= read("images").index_by { |image| image["_id"].to_s })[id] or return
+      [ doc["data"].data, doc["content_type"], "#{id}.#{doc["content_type"].to_s.split("/").last}" ]
     end
 
     def remote_image(url)
