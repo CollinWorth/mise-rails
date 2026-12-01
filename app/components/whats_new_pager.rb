@@ -19,7 +19,6 @@ class Components::WhatsNewPager < Components::Base
         Tag(tone: :primary) { entry.date.strftime("%b %-d") }
         Heading(level: 2) { entry.title }
         Text { entry.body }
-        TextLink(href: entry.path, data: { turbo_frame: "_top" }, class: "font-medium text-primary") { "Try it" } if entry.path
       end
     end
 

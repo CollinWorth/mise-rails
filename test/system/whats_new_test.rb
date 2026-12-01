@@ -53,9 +53,8 @@ class WhatsNewSystemTest < ApplicationSystemTestCase
     assert_text "1 of #{WhatsNew.entries.size}"
   end
 
-  test "a card's link takes you to the feature" do
-    click_link "Try it", match: :first
-    assert_no_selector "[data-controller~=sheet]"
-    assert_current_path(/\A#{Regexp.escape(URI(WhatsNew.entries.first.path).path)}/)
+  test "cards just tell you what's new, with no links out" do
+    assert_sheet_open
+    assert_no_link "Try it"
   end
 end
