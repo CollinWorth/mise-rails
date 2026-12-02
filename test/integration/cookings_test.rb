@@ -70,6 +70,15 @@ class CookingsTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
+  test "past planned days count, without the button" do
+    @cook.planned_meals.create!(recipe: @soup, date: Date.current - 2)
+    @cook.planned_meals.create!(recipe: @soup, date: Date.current - 9)
+
+    get recipe_path(@soup)
+    assert_select "p", text: /Cooked 2 times · last on /
+    assert_select "button", text: "I cooked this"
+  end
+
   test "the log needs a signed-in cook" do
     delete session_path
     post recipe_cooking_path(@soup)

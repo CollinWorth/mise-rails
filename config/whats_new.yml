@@ -26,3 +26,8 @@
   title: Days start where you are
   body: Mise now uses your own time zone for "today" and your planner. It picks up your phone's, and you can choose one on your account page.
   path: /profile
+- id: 6
+  date: 2026-12-01
+  title: Planned dinners count as cooked
+  body: No more remembering to tap "I cooked this". Anything on your planner counts as cooked once its day is over. Plans changed? Tap "Didn't make it" on that day. The button is still there for dinners you didn't plan.
+  path: /planned_meals

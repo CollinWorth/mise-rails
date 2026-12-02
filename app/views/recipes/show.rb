@@ -62,11 +62,14 @@ class Views::Recipes::Show < Views::Base
       end
     end
 
-    # What this cook has done with the recipe so far, e.g. "Cooked 3 times · last yesterday".
+    # What this cook has done with the recipe so far, e.g. "Cooked 3 times · last yesterday". Planned days that are over count too.
     def cooked_summary
-      return unless latest_cooking
+      return unless Current.user
 
-      Text(size: "2", class: "text-muted-foreground") { "Cooked #{cooked_count} #{'time'.pluralize(cooked_count)} · last #{day_words(latest_cooking.cooked_on)}" }
+      history = CookingHistory.new(Current.user, @recipe)
+      return if history.count.zero?
+
+      Text(size: "2", class: "text-muted-foreground") { "Cooked #{history.count} #{'time'.pluralize(history.count)} · last #{day_words(history.last_on)}" }
     end
 
     # The cook's own collections this recipe is in, as links ("In Weeknight, Guests").
@@ -105,8 +108,6 @@ class Views::Recipes::Show < Views::Base
       @latest_cooking = Current.user.cookings.where(recipe: @recipe).newest.first unless defined?(@latest_cooking)
       @latest_cooking
     end
-
-    def cooked_count = Current.user.cookings.where(recipe: @recipe).count
 
     def day_words(date)
       case date

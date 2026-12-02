@@ -1,5 +1,5 @@
 # Something planned for a day: a recipe (its photo and name, a link to it, and how many times it's cooked) or a note (just words,
-# on a sticky-note tile), with a way to take it off the day.
+# on a sticky-note tile), with a way to take it off the day. Once a recipe's day is over it counts as cooked, with a way to say it wasn't.
 class Components::PlannedMealTile < Components::Base
   def initialize(meal:)
     @meal = meal
@@ -18,9 +18,17 @@ class Components::PlannedMealTile < Components::Base
       recipe = @meal.recipe
       div(class: "size-14 shrink-0 overflow-hidden rounded-lg lg:size-auto") { RecipeImage(recipe:, class: "h-full") }
       div(class: "min-w-0 flex-1 pr-8 lg:pr-0") do
-        TextLink(href: recipe_path(recipe), class: "line-clamp-2 text-sm font-medium after:absolute after:inset-0") { recipe.name }
+        TextLink(href: recipe_path(recipe), class: [ "line-clamp-2 text-sm font-medium after:absolute after:inset-0", (@meal.skipped? ? "text-muted-foreground line-through" : "") ]) { recipe.name }
         details
+        made_it if @meal.over?
       end
+    end
+
+    # Days that are over count as cooked. One tap says otherwise, and another takes that back.
+    def made_it
+      skip = !@meal.skipped?
+      ButtonTo(action: planned_meal_path(@meal), method: :patch, params: { "planned_meal[skipped]" => skip }, variant: :link, size: :sm,
+               button_class: "relative z-10 h-auto p-0 text-xs text-muted-foreground") { skip ? "Didn't make it" : "Skipped · Made it after all" }
     end
 
     # Words only: no photo, a sticky-note look, and the pencil to say it isn't a recipe.

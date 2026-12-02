@@ -14,5 +14,8 @@ class PlannedMeal < ApplicationRecord
   scope :with_recipe, -> { where.not(recipe_id: nil) }
 
   def note? = recipe.nil?
+
+  # A recipe whose day is over counts as cooked (see CookingHistory) unless it was skipped.
+  def over? = date < Date.current
   def name = recipe&.name || title
 end

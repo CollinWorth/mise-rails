@@ -208,4 +208,18 @@ class MealPlanSystemTest < ApplicationSystemTestCase
       assert_selector "a", text: "Greek Salad"
     end
   end
+
+  test "a dinner from a day that's over counts as cooked, and Didn't make it takes it off the count" do
+    @cook.planned_meals.create!(recipe: @salad, date: Date.current - 1)
+    visit planned_meals_path(date: Date.current - 1)
+
+    within("#day-#{(Date.current - 1).iso8601}") { click_button "Didn't make it" }
+    assert_button "Skipped · Made it after all"
+    assert @cook.planned_meals.last.reload.skipped?
+
+    click_button "Skipped · Made it after all"
+    assert_button "Didn't make it"
+    visit recipe_path(@salad)
+    assert_text "Cooked 1 time · last yesterday"
+  end
 end

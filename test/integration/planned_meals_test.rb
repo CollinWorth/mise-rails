@@ -175,4 +175,31 @@ class PlannedMealsTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h1", text: Date.current.strftime("%B %Y")
   end
+
+  test "a recipe's day that's over offers Didn't make it, which stops it counting, and Made it after all takes that back" do
+    past = @cook.planned_meals.create!(recipe: @soup, date: Date.current - 1)
+    @cook.planned_meals.create!(recipe: @salad, date: Date.current)
+    @cook.planned_meals.create!(title: "Leftovers", date: Date.current - 1)
+
+    get planned_meals_path(date: Date.current - 1)
+    assert_select "button", text: "Didn't make it", count: 1
+
+    patch planned_meal_path(past), params: { planned_meal: { skipped: true } }
+    assert_response :see_other
+    assert past.reload.skipped?
+    assert_equal 0, CookingHistory.new(@cook, @soup).count
+
+    get planned_meals_path(date: Date.current - 1)
+    assert_select "button", text: "Skipped · Made it after all"
+
+    patch planned_meal_path(past), params: { planned_meal: { skipped: false } }
+    assert_not past.reload.skipped?
+  end
+
+  test "you can only mark your own plans" do
+    theirs = create_user(name: "Sam").planned_meals.create!(recipe: @soup, date: Date.current - 1)
+    patch planned_meal_path(theirs), params: { planned_meal: { skipped: true } }
+    assert_response :not_found
+    assert_not theirs.reload.skipped?
+  end
 end

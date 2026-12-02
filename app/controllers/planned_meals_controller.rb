@@ -23,6 +23,13 @@ class PlannedMealsController < ApplicationController
     redirect_back_or_to planned_meals_path(date: meal.date), notice: "Added #{meal.note? ? "“#{meal.title}”" : meal.recipe.name} to #{meal.date.strftime('%A')}.", status: :see_other
   end
 
+  # "Didn't make it" on a day that's over, so the plan doesn't count as cooked (and "Made it" to take that back).
+  def update
+    meal = Current.user.planned_meals.find(params[:id])
+    meal.update!(skipped: params.expect(planned_meal: [ :skipped ])[:skipped])
+    redirect_back_or_to planned_meals_path(date: meal.date), status: :see_other
+  end
+
   def destroy
     meal = Current.user.planned_meals.find(params[:id])
     meal.destroy

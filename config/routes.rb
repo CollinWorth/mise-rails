@@ -41,7 +41,7 @@ Rails.application.routes.draw do
     resources :recipes, only: %i[create destroy], module: :collections
   end
 
-  resources :planned_meals, only: %i[index new create destroy]
+  resources :planned_meals, only: %i[index new create update destroy]
 
   resources :pantry_items, path: "pantry", only: %i[index create destroy]
 
