@@ -38,7 +38,7 @@ gem "pagy", "~> 43.8"
 # Parses ingredient quantities
 gem "ingreedy", "~> 0.1.0"
 # Reads the old Mongo dump (bin/rails import:mongo)
-gem "bson", "~> 5.0", require: false
+gem "bson", "~> 5.2", require: false
 
 group :development, :test do
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"
