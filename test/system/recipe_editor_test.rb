@@ -157,6 +157,30 @@ class RecipeEditorSystemTest < ApplicationSystemTestCase
     assert_equal "", names[6]
   end
 
+  test "a section just added, with nothing under it yet, can be dragged anywhere to start a group there" do
+    @recipe.ingredients.where(section: true).destroy_all
+    visit edit_recipe_path(@recipe)
+    click_button "Add section"
+    all("input[placeholder^=Section]").last.set("Sauce")
+
+    drag("Sauce", "tomato", offset: -6)
+    assert_operator names.index("Sauce"), :<, 3, "it left the bottom and landed among the loose rows"
+    order = names
+
+    save
+    assert_equal order, saved_order
+  end
+
+  test "an empty section moves past a loose row with the arrow keys, then moves as a group" do
+    @recipe.ingredients.where(section: true).destroy_all
+    visit edit_recipe_path(@recipe)
+    click_button "Add section"
+    all("input[placeholder^=Section]").last.set("Sauce")
+
+    handle_for("Sauce").send_keys(:arrow_up)
+    assert_equal %w[salt tomato basil Sauce flour], names
+  end
+
   test "new rows and added sections can be moved too, and keep their place when saved" do
     visit edit_recipe_path(@recipe)
     click_button "Add section"

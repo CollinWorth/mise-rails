@@ -55,6 +55,16 @@ class RecipesTest < ActionDispatch::IntegrationTest
     assert_equal 1, recipe.comments.count
   end
 
+  test "a new recipe starts shared publicly, and unticking the box keeps it private" do
+    sign_in @user
+    get new_recipe_path
+    assert_select "input[type=checkbox][name='recipe[public]'][checked]"
+
+    post recipes_path, params: { recipe: { name: "Toast", public: "0" } }
+    assert_not @user.recipes.find_by!(name: "Toast").public?
+    assert Recipe.new.public?
+  end
+
   test "saving another cook's recipe makes a private copy" do
     recipe = create_recipe(@other, ingredients: [ { name: "rice" } ])
     sign_in @user

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_070000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_050000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -189,7 +189,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_070000) do
     t.string "cuisine"
     t.string "category"
     t.string "tags"
-    t.boolean "public", default: false, null: false
+    t.boolean "public", default: true, null: false
     t.integer "original_id"
     t.boolean "modified", default: false, null: false
     t.datetime "created_at", null: false

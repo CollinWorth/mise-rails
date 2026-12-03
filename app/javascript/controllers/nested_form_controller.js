@@ -5,7 +5,8 @@ const FIELD = "input:not([type=hidden])"
 
 // The ingredient list of the recipe form: add, remove and reorder rows (ingredients and section headings).
 // A section heading takes the rows under it along when it moves, and can only land between groups, never inside one
-// or above the loose rows at the top (which would become part of it).
+// or above the loose rows at the top (which would become part of it). A heading with nothing under it yet (one just
+// added) moves like any row, so it can go where it should start: the rows below it become its group.
 // Each row's position field is kept in step with the order on screen, so saving stores that order.
 export default class extends Controller {
   static targets = ["list", "template", "sectionTemplate", "item", "destroy", "position"]
@@ -67,12 +68,14 @@ export default class extends Controller {
   }
 
   // A heading may only be dropped just before another heading, or at the very end; anywhere else would
-  // split a group and hand its remaining rows to the wrong heading.
+  // split a group and hand its remaining rows to the wrong heading. An empty heading may go anywhere.
   canDrop(event) {
     const { item, related, after } = event.detail
     if (!this.isSection(item)) return
 
     this.carry(item)
+    if (this.carried.length === 0) return
+
     const rows = this.visibleRows.filter((row) => row !== item)
     const index = rows.indexOf(related)
     if (index < 0) return
@@ -98,11 +101,12 @@ export default class extends Controller {
     this.move(event, 1)
   }
 
-  // The arrow keys on a row's grip: an ingredient moves one place, a heading moves with its rows past a whole group.
+  // The arrow keys on a row's grip: an ingredient (or an empty heading) moves one place, a heading moves with its rows
+  // past a whole group.
   move(event, direction) {
     event.preventDefault()
     const row = event.target.closest(ROW)
-    this.isSection(row) ? this.moveGroup(row, direction) : this.moveRow(row, direction)
+    this.isSection(row) && this.followers(row).length ? this.moveGroup(row, direction) : this.moveRow(row, direction)
     this.renumber()
     row.querySelector("[data-handle]").focus()
   }
