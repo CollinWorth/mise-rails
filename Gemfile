@@ -14,7 +14,7 @@ gem "bootsnap", require: false
 gem "tzinfo-data", platforms: %i[ windows jruby ]
 
 # --- Database: Postgres in production, SQLite for local development and tests ---
-gem "pg", "~> 1.5"
+gem "pg", "~> 1.7"
 gem "sqlite3", ">= 2.1", group: %i[ development test ]
 
 # --- Front end: Hotwire, Tailwind, and Phlex views built from RubyUI components ---
